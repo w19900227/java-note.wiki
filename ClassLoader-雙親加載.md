@@ -44,9 +44,11 @@ JVM中的Class只有滿足以下三個條件，才能被GC回收，也就是該C
 ---
 
 ### 延遲加載
+
 JVM 運行並不是一次性加載所需要的全部類的，它是按需加載，也就是延遲加載。程序在運行的過程中會逐漸遇到很多不認識的新類，這時候就會調用 ClassLoader 來加載這些類。加載完成後就會將 Class 對象存在 ClassLoader 裡面，下次就不需要重新加載了。
 
 比如你在調用某個類的靜態方法時，首先這個類肯定是需要被加載的，但是並不會觸及這個類的實例欄位，那麼實例欄位的類別 Class 就可以暫時不必去加載，但是它可能會加載靜態欄位相關的類別，因為靜態方法會訪問靜態欄位。而實例欄位的類別需要等到你實例化對象的時候才可能會加載。
+
 ---
 
 ### 各司其職
@@ -61,12 +63,15 @@ JVM 運行實例中會存在多個 ClassLoader，不同的 ClassLoader 會從不
 那些位於網絡上靜態文件伺服器提供的 jar 包和 class文件，jdk 內置了一個 URLClassLoader，用戶只需要傳遞規範的網絡路徑給構造器，就可以使用 URLClassLoader 來加載遠程類庫了。URLClassLoader 不但可以加載遠程類庫，還可以加載本地路徑的類庫，取決於構造器中不同的地址形式。ExtensionClassLoader 和 AppClassLoader 都是 URLClassLoader 的子類，它們都是從本地文件系統里加載類庫。
 
 AppClassLoader 可以由 ClassLoader 類提供的靜態方法 getSystemClassLoader() 得到，它就是我們所說的「系統類加載器」，我們用戶平時編寫的類代碼通常都是由它加載的。當我們的 main 方法執行的時候，這第一個用戶類的加載器就是 AppClassLoader。
+
 ---
 
 ### 自定義加載器
+
 ClassLoader 裡面有三個重要的方法 loadClass()、findClass() 和 defineClass()。
 
 loadClass() 方法是加載目標類的入口，它首先會查找當前 ClassLoader 以及它的雙親裡面是否已經加載了目標類，如果沒有找到就會讓雙親嘗試加載，如果雙親都加載不了，就會調用 findClass() 讓自定義加載器自己來加載目標類。ClassLoader 的 findClass() 方法是需要子類來覆蓋的，不同的加載器將使用不同的邏輯來獲取目標類的字節碼。拿到這個字節碼之後再調用 defineClass() 方法將字節碼轉換成 Class 對象。
+
 ---
 
 ## 鑽石依賴
